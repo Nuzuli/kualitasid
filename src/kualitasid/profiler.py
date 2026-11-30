@@ -78,8 +78,8 @@ def profil(df: pd.DataFrame, ambang: float = 0.6, samarkan: bool = True) -> dict
     kolom: Dict[Any, Dict[str, Any]] = {}
     tipe_kolom: Dict[Any, Optional[str]] = {}
     skor: List[float] = []
-    for nama in df.columns:
-        seri = df[nama]
+    for pos, nama in enumerate(df.columns):
+        seri = df.iloc[:, pos]  # akses per posisi: aman untuk nama kolom duplikat
         terisi = _terisi(seri)
         mentah = seri.dropna().astype(str)
         info: Dict[str, Any] = {
@@ -125,12 +125,20 @@ def bersihkan(df: pd.DataFrame, ambang: float = 0.6) -> pd.DataFrame:
     peta = {"telepon": normalize_telepon, "tanggal": parse_tanggal,
             "rupiah": parse_rupiah, "provinsi": normalize_provinsi,
             "npwp": normalize_npwp, "plat": normalize_plat}
-    for nama in out.columns:
-        if not _teks(out[nama]):
+    hasil = {}
+    for pos in range(len(out.columns)):
+        seri = out.iloc[:, pos]  # akses per posisi: aman untuk nama kolom duplikat
+        if not _teks(seri):
             continue
-        tipe, _ = deteksi_tipe(out[nama], ambang)
+        tipe, _ = deteksi_tipe(seri, ambang)
         if tipe in peta:
-            out[nama] = out[nama].map(peta[tipe])
+            hasil[pos] = seri.map(peta[tipe])
+    if hasil:  # rakit ulang per posisi: kolom terganti utuh, dtype mengikuti hasil
+        out = pd.concat(
+            [hasil.get(pos, out.iloc[:, pos]) for pos in range(len(out.columns))],
+            axis=1,
+        )
+        out.columns = df.columns
     return out
 
 
