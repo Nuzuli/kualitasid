@@ -6,11 +6,13 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 
 from .konsistensi import cek_konsistensi
-from .parsers import (normalize_npwp, normalize_plat, normalize_provinsi,
-                      normalize_telepon, parse_rupiah, parse_tanggal,
-                      samarkan_nilai, validate_nik, validate_npwp)
+from .parsers import (normalize_email, normalize_npwp, normalize_plat,
+                      normalize_provinsi, normalize_telepon, parse_rupiah,
+                      parse_tanggal, samarkan_nilai, validate_email,
+                      validate_nik, validate_npwp)
 
 DETEKTOR = {
+    "email": validate_email,
     "nik": validate_nik,
     "npwp": validate_npwp,
     "plat": lambda v: normalize_plat(v) is not None,
@@ -20,9 +22,9 @@ DETEKTOR = {
     "provinsi": lambda v: normalize_provinsi(v) is not None,
 }
 # Urutan prioritas: yang lebih spesifik dicek dulu.
-URUTAN = ["nik", "npwp", "plat", "telepon", "provinsi", "tanggal", "rupiah"]
+URUTAN = ["email", "nik", "npwp", "plat", "telepon", "provinsi", "tanggal", "rupiah"]
 # Contoh nilai tidak valid dari tipe ini disamarkan secara bawaan.
-TIPE_SENSITIF = {"nik", "npwp", "telepon"}
+TIPE_SENSITIF = {"nik", "npwp", "telepon", "email"}
 
 KATA_LAHIR = ("lahir", "birth", "dob")
 NAMA_JK = {"jenis_kelamin", "jk", "gender", "kelamin", "sex"}
@@ -72,7 +74,7 @@ def _cari_kolom_konsistensi(df: pd.DataFrame, tipe_kolom: Dict[Any, Optional[str
 def profil(df: pd.DataFrame, ambang: float = 0.6, samarkan: bool = True) -> dict:
     """Hasilkan laporan kualitas data per kolom + skor keseluruhan (0-100).
 
-    Contoh nilai tidak valid dari kolom NIK/NPWP/telepon disamarkan secara
+    Contoh nilai tidak valid dari kolom NIK/NPWP/telepon/email disamarkan secara
     bawaan; set ``samarkan=False`` untuk menampilkan nilai asli.
     """
     kolom: Dict[Any, Dict[str, Any]] = {}
@@ -124,7 +126,8 @@ def bersihkan(df: pd.DataFrame, ambang: float = 0.6) -> pd.DataFrame:
     out = df.copy()
     peta = {"telepon": normalize_telepon, "tanggal": parse_tanggal,
             "rupiah": parse_rupiah, "provinsi": normalize_provinsi,
-            "npwp": normalize_npwp, "plat": normalize_plat}
+            "npwp": normalize_npwp, "plat": normalize_plat,
+            "email": normalize_email}
     hasil = {}
     for pos in range(len(out.columns)):
         seri = out.iloc[:, pos]  # akses per posisi: aman untuk nama kolom duplikat
