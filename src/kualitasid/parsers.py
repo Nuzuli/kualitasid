@@ -273,6 +273,38 @@ def normalize_jk(v) -> Optional[str]:
     return None
 
 
+_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def validate_email(v) -> bool:
+    """Cek struktur email: satu '@', domain ber-TLD, tanpa titik berurutan."""
+    if _kosong(v):
+        return False
+    s = str(v).strip()
+    if s.lower().startswith("mailto:"):
+        s = s[7:].strip()
+    if not _EMAIL.fullmatch(s) or ".." in s:
+        return False
+    lokal, domain = s.split("@")
+    if lokal.startswith(".") or lokal.endswith("."):
+        return False
+    return all(label and not label.startswith("-") and not label.endswith("-")
+               for label in domain.split("."))
+
+
+def normalize_email(v) -> Optional[str]:
+    """' Budi.Santoso@Gmail.COM ' -> 'budi.santoso@gmail.com'. None bila tidak valid.
+
+    Huruf kecil semua supaya duplikat beda kapital terdeteksi saat dibersihkan.
+    """
+    if not validate_email(v):
+        return None
+    s = str(v).strip()
+    if s.lower().startswith("mailto:"):
+        s = s[7:].strip()
+    return s.lower()
+
+
 def samarkan_nik(v) -> str:
     """'3171011708900001' -> '317101******0001'."""
     s = re.sub(r"\D", "", str(v))
