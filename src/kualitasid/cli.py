@@ -18,7 +18,7 @@ def main(argv=None):
     p.add_argument("--bersihkan", metavar="OUT", help="simpan versi bersih ke CSV ini")
     p.add_argument(
         "--tanpa-samar", action="store_true",
-        help="tampilkan nilai asli (NIK/NPWP/HP) pada contoh tidak valid",
+        help="tampilkan nilai asli (NIK/NPWP/HP/email) pada contoh tidak valid",
     )
     a = p.parse_args(argv)
     try:
