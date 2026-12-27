@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
+### Added
+
+- Column type `email`: `validate_email()` checks the structure (one `@`, a domain
+  with a TLD, no consecutive dots) and `normalize_email()` trims, drops a
+  `mailto:` prefix, and lowercases, so case-only duplicates collapse when
+  cleaning. Invalid email examples are masked by default like NIK/NPWP/phone.
+
 ## [0.3.1] - 2026-11-30
 
 ### Fixed
