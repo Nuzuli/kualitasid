@@ -11,7 +11,7 @@
 Profil dan pembersih kualitas data **untuk DataFrame/CSV berformat Indonesia**. Yang dikerjakan di
 level kolom dan baris, bukan hanya satu nilai:
 
-- mendeteksi tipe tiap kolom (NIK, NPWP, HP, tanggal, Rupiah, plat, provinsi),
+- mendeteksi tipe tiap kolom (NIK, NPWP, HP, email, tanggal, Rupiah, plat, provinsi),
 - menghitung skor kualitas 0-100 dan melaporkan nilai tidak valid, kosong, duplikat, spasi berlebih,
 - **memeriksa konsistensi antar kolom**: NIK vs tanggal lahir dan jenis kelamin,
 - membersihkan otomatis (`Rp 1,5 jt` → `1500000`, `0812-3456-7890` → `+6281234567890`),
@@ -35,7 +35,7 @@ import pandas as pd
 from kualitasid import profil, bersihkan, teks
 
 df = pd.read_csv("data_kotor.csv", dtype=str)
-laporan = profil(df)        # NIK/NPWP/HP pada contoh disamarkan secara bawaan
+laporan = profil(df)        # NIK/NPWP/HP/email pada contoh disamarkan secara bawaan
 print(teks(laporan))
 df_bersih = bersihkan(df)
 ```
